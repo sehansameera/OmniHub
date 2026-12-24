@@ -1,0 +1,205 @@
+.console {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.console aside {
+  padding: 14px;
+  position: sticky;
+  top: 12px;
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+}
+.console aside h3 {
+  padding: 12px 10px 22px;
+}
+.sections {
+  display: grid;
+  gap: 5px;
+}
+.sections .tab {
+  justify-content: flex-start;
+  background: transparent;
+  border-color: transparent;
+  padding: 11px 12px;
+  border-radius: 10px;
+}
+.sections .tab:hover {
+  background: #ffffff08;
+}
+.sections .status {
+  margin-left: auto;
+  padding: 1px 6px;
+}
+.console .stats,
+.console .insights,
+.provider {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.console .stat {
+  align-items: flex-start;
+  flex-direction: column;
+  text-align: left;
+  padding: 18px;
+  gap: 4px;
+}
+.stat svg,
+.rank > b {
+  color: #ff5264;
+}
+.console .stat .row {
+  font-size: 13px;
+  gap: 7px;
+}
+.console .pending-stat {
+  background:
+    radial-gradient(circle at 100% 0, #f3b24a25, transparent 80%), #171519;
+}
+.pending-stat svg {
+  color: #ffc488;
+}
+.console .insights {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.console .panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.console .panel p,
+.console time,
+.daily {
+  font-size: 13px;
+  color: #aeadba;
+}
+.daily {
+  display: flex;
+  align-items: end;
+  gap: 4%;
+  margin: auto 0;
+  text-align: center;
+}
+.daily > div {
+  flex: 1;
+  min-width: 0;
+}
+.daily strong {
+  font-size: 11px;
+  color: #fff;
+}
+.daily .bar {
+  margin: 7px auto;
+  width: 88%;
+  max-width: 36px;
+}
+.console .rank {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 28px 1fr auto;
+  gap: 8px;
+}
+.console .Working {
+  color: #76e6bb;
+  background: #50f3bc11;
+  border-color: #50f3bc33;
+}
+.console .Fixed {
+  color: #84caff;
+  background: #3474ec21;
+  border-color: #84caff44;
+}
+.console .danger {
+  color: #ff8290;
+}
+.console .inline-check {
+  flex-direction: row;
+  align-items: center;
+}
+.inline-check input {
+  width: 18px;
+  height: 18px;
+}
+.provider {
+  grid-template-columns: 1fr 2fr auto;
+  align-items: end;
+  border-top: 1px solid #ffffff14;
+  padding-top: 16px;
+}
+.console input,
+.console label,
+.console .row > * {
+  min-width: 0;
+}
+.console .preview {
+  background: #09090e;
+  overflow: auto;
+  max-height: 470px;
+}
+.preview img {
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.console .preview:hover {
+  translate: none;
+}
+.console summary {
+  cursor: pointer;
+}
+@media (max-width: 1150px) {
+  .console {
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .provider {
+    grid-template-columns: 1fr;
+  }
+  .console .stat {
+    padding: 12px;
+  }
+}
+@media (max-width: 940px) {
+  .console {
+    display: block;
+  }
+  .console aside {
+    position: static;
+    padding: 6px;
+    margin-bottom: 20px;
+  }
+  .console aside h3 {
+    display: none;
+  }
+  .sections {
+    display: flex;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .sections .tab {
+    flex-shrink: 0;
+  }
+  .console .insights {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 650px) {
+  .console .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .console .stat .row {
+    font-size: 12px;
+  }
+  .console .panel {
+    padding: 14px;
+  }
+  .console .row {
+    gap: 8px;
+  }
+  .console .row input.flex-1 {
+    flex-basis: 130px;
+  }
+}

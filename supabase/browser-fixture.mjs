@@ -28,8 +28,18 @@ export async function fixture(page) {
     pending_blogs: [],
     blog_likes: [],
     daily_activity: [],
+    item_opens: [],
+    admin_audit: [],
+    link_reports: [],
+    embed_providers: [],
   };
-  const site = { banner: "Hello", maintenance: false, disabled: [] };
+  const site = {
+    banner_enabled: true,
+    banner_link: null,
+    banner: "Hello",
+    maintenance: false,
+    disabled: [],
+  };
   let admin = false;
   await page.route("https://omni-test.supabase.invalid/**", async (route) => {
     const r = route.request(),
@@ -52,11 +62,18 @@ export async function fixture(page) {
     }
     if (t === "is_admin") return respond(admin);
     if (t === "top_scores") return respond([]);
-    if (t === "record_open") return respond(null);
-    if (t === "site_settings") return respond(site);
-    if (t === "approve_blog") {
+    if (t === "admin_members") return respond([]);
+    if (t === "record_open" || t === "record_item_open") return respond(null);
+    if (t === "site_snapshot") return respond(site);
+    if (t === "site_settings") {
+      if (r.method() === "PATCH") Object.assign(site, body);
+      return respond(site);
+    }
+    if (t === "approve_blog" || t === "review_blog") {
       tables.blogs.push({
         ...tables.pending_blogs.pop(),
+        title: body.edited_title,
+        body: body.edited_body,
         status: "Community",
         art: 6,
       });
@@ -68,7 +85,9 @@ export async function fixture(page) {
       tables[t].push(
         t === "pending_blogs"
           ? { ...body, id: "blog", status: "Pending" }
-          : body,
+          : t === "link_reports"
+            ? { ...body, status: "Reported" }
+            : body,
       );
       return respond(null);
     }

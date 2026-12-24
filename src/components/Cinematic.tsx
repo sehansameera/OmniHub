@@ -1,3 +1,4 @@
+import { management } from "../services/adminService";
 import {
   useEffect,
   useRef,
@@ -190,7 +191,27 @@ export function Count({ value }: { value: number }) {
   );
 }
 
-export function BrokenLink({ item }: { item: Item }) {
+export function BrokenLink({
+  item,
+  signedIn,
+  signIn,
+}: {
+  item: Item;
+  signedIn: boolean;
+  signIn: () => void;
+}) {
+  const [state, notify] = useState("");
+  async function report() {
+    if (!signedIn) return signIn();
+    notify("Sending…");
+    try {
+      await management.report(item);
+      notify("Reported to administrators");
+    } catch {
+      notify("Report failed. Try again or review a GitHub draft.");
+    }
+  }
+
   const [review, set] = useState(false);
   const params = new URLSearchParams({
     title: "Broken player: " + item.title,
@@ -204,7 +225,16 @@ export function BrokenLink({ item }: { item: Item }) {
       </button>
       {review && (
         <div className="row">
-          <p>Review the report on GitHub before posting publicly.</p>
+          <button
+            disabled={
+              state === "Sending…" || state === "Reported to administrators"
+            }
+            onClick={report}
+          >
+            {signedIn ? "Send private report" : "Sign in to report"}
+          </button>
+          {state && <p role="status">{state}</p>}
+          <p>Alternatively, review a GitHub issue before posting publicly.</p>
           <a
             className="btn"
             target="_blank"

@@ -85,18 +85,33 @@ try {
   await click("Sign out");
   await credentials("admin@example.invalid");
   await p.getByRole("button", { name: "Sign in", exact: true }).click();
+  await p.waitForSelector(".daily");
+  await p.waitForTimeout(700);
+  await p.screenshot({ path: tmpdir() + "/admin.jpg" });
+  await p.setViewportSize({ width: 390, height: 900 });
+  await p.waitForTimeout(300);
+  await p.screenshot({ path: tmpdir() + "/admin-mobile.jpg" });
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await p.setViewportSize({ width: 1440, height: 990 });
   await p.getByRole("button", { name: "Pending" }).click();
+  await p.getByText("Live preview").waitFor();
+  await p.getByLabel("Article", { exact: true }).fill("Reviewed article");
   await click("Approve");
   await p.getByText("Nothing here yet.").waitFor();
   await click("Blogs");
   await p.reload();
   await click("Test post");
+  await p.getByText("Reviewed article").waitFor();
   await close();
   await click("Cinema");
   await click("Big Buck Bunny");
   await click("Lights off");
   await p.waitForSelector("dialog.dim iframe");
   await click("Report broken link");
+  await click("Send private report");
+  await p.getByText("Reported to administrators").waitFor();
   const draft = await p
     .getByRole("link", { name: "Review draft" })
     .getAttribute("href");
@@ -113,6 +128,16 @@ try {
   assert.equal(await p.locator("article").count(), 1);
   await click("Continue Watching");
   assert.equal(await p.locator("article").count(), 1);
+  await p.locator("a.admin").click();
+  await click("Reports");
+  await p.getByText("Mark fixed").waitFor();
+  await click("Settings");
+  await p.getByText("JSON backups").waitFor();
+  const download = p.waitForEvent("download");
+  await click("Movies");
+  assert.ok((await download).suggestedFilename().endsWith(".json"));
+  await click("Maintenance off");
+  await p.getByText("Maintenance on", { exact: true }).waitFor();
   await click("Tools");
   await click("QR & Prompts");
   await p.waitForSelector("dialog img");

@@ -35,3 +35,20 @@ Set repository Actions variables or secrets named VITE_SUPABASE_URL and VITE_SUP
 Visitors can browse enabled sections and play without signing in. Saving scores, likes, watch history, watchlists and submissions requires an account. Approval atomically moves a submission into the public feed. Watch history tracks titles, while embedded providers control playback position. The app reloads data on focus and checks site settings every 30 seconds while visible.
 
 Recorded opens are approximate aggregate UTC counts. Browser-reported scores have game-specific bounds but cannot prove gameplay. Add server-side verification before offering competitive rewards. Monitor submissions and traffic, configure Auth rate limits and abuse protections, and review third-party URLs before publishing.
+
+## Upgrading an existing OmniHub v1 project
+
+Apply [admin-upgrade.sql](supabase/admin-upgrade.sql) once in the Supabase SQL editor as the project owner **before** deploying this frontend. It adds the same migration included at the end of schema.sql. Keep the existing administrator UUIDs. Do not rerun schema.sql or seed.sql on an existing installation. Fresh installations only need schema.sql and seed.sql. GitHub Pages deploys the client only.
+
+1. Take a project backup. Apply the migration and confirm it committed.
+2. Optional TMDB imports use [the tmdb Edge Function](supabase/functions/tmdb/index.ts). Configure TMDB_READ_TOKEN in Supabase Edge Function secrets with a [TMDB API Read Access Token](https://developer.themoviedb.org/docs/authentication-application). Deploy from the project root using an authenticated Supabase CLI with `supabase functions deploy tmdb --project-ref YOUR_PROJECT_REF`. The handler checks the caller through is_admin before contacting TMDB. Keep credentials out of Vite and embed templates. Without the function or token, metadata can still be entered manually.
+3. Run `npm run test:db`, `node supabase/test.mjs --upgrade`, `node supabase/tmdb-test.mjs`, `npm run build` and `npm run smoke`. The upgrade test seeds the previous schema before applying the migration. The TMDB test uses HTTP stubs. Browser tests use isolated fixtures.
+4. Deploy the frontend. In #/admin verify Overview, Settings, Reports, Members and Audit log using an existing admin. Test scheduled content from a separate non-admin session. Scheduling uses the editor's local time, stored as a timestamp with time zone. PostgreSQL gates access immediately at release. Open pages poll settings and release times every 30 seconds while visible.
+
+## Admin operations
+
+- Settings stores reusable HTTPS templates in the admin-only embed_providers table. Use one {id} after the hostname. Updating a provider rewrites the resolved URL for linked movies and games in the same transaction. Switch an item to manual mode to unlink it. Refresh an already open player to see a changed URL.
+- JSON downloads export the loaded catalog including scheduled entries, or settings with provider templates. They exclude auth, private member data and the moderation queue. They are not a complete database restore.
+- Inline review saves edits atomically with approval or rejection. Rejection notes stay private to administrators. The member view shows user IDs, submissions still in moderation, score counts and report counts. Suspension prevents new contributions, likes, reports and scores while retaining sign-in, reading and personal library access.
+- Signed-in viewers can submit a private report. Working and Fixed are moderation states, not network probes. The GitHub issue draft is a separate public option.
+- Aggregate historical opens are preserved. Per-title analytics and the audit trail begin with the upgrade. Audit events record actor, time, operation and target rather than full post bodies. Approval produces both queue removal and publication events.

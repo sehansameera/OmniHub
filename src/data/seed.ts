@@ -9,5 +9,15 @@ export type Item = {
   body?: string;
   mood?: string;
   status?: string;
+  publish_at?: string | null;
+  author_id?: string;
+  reason?: string;
+  provider_id?: string | null;
+  external_id?: string | null;
+  overview?: string;
+  year?: number | null;
+  rating?: number | null;
+  backdrop?: string;
+  tmdb_id?: number | null;
   likes?: number;
 };

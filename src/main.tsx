@@ -39,7 +39,8 @@ import {
   Orbit,
   Lightbulb,
 } from "lucide-react";
-import { Admin, Editor, empty, moods } from "./pages/Admin";
+import { Admin } from "./pages/Admin";
+import { Editor, empty, moods } from "./pages/Editor";
 import { Tool, utilities, symbols } from "./pages/Tools";
 import { Snake, Tic, Reaction } from "./components/Games";
 import { dataService, initial } from "./services/dataService";
@@ -118,7 +119,7 @@ function Hero({ open, visible }: { open: (i: Item) => void; visible: Item[] }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
     >
-      {i && <Art key={i.id} i={i} />}
+      {i && <Art key={i.id} i={i.backdrop ? { ...i, cover: i.backdrop } : i} />}
       <div className="corona" aria-hidden="true" />
       <div className="intro" key={n}>
         <small>{i ? "Featured " + i.kind : "Welcome to"}</small>
@@ -338,7 +339,10 @@ function App({ user }: { user: User | null }) {
       try {
         const next = await dataService.settings();
         if (
+          next.released !== db.released ||
           next.banner !== db.banner ||
+          next.banner_link !== db.banner_link ||
+          next.banner_enabled !== db.banner_enabled ||
           next.maintenance !== db.maintenance ||
           next.disabled.join() !== db.disabled.join() ||
           (page === "Admin" && db.admin)
@@ -566,6 +570,23 @@ function App({ user }: { user: User | null }) {
     return (
       <>
         <h2>{i.title}</h2>
+        {i.kind === "Cinema" && (
+          <>
+            {(i.year || i.rating != null) && (
+              <p>
+                {[i.year, i.rating != null ? "★ " + i.rating + " / 10" : null]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            )}
+            {i.overview && (
+              <details>
+                <summary>Overview</summary>
+                <p>{i.overview}</p>
+              </details>
+            )}
+          </>
+        )}
         {i.kind === "Tools" ? (
           <Tool index={i.art} />
         ) : i.kind === "Blogs" ? (
@@ -676,7 +697,13 @@ function App({ user }: { user: User | null }) {
                 </>
               )
             )}
-            {!Game && <BrokenLink item={i} />}
+            {!Game && (
+              <BrokenLink
+                item={i}
+                signedIn={!!user}
+                signIn={() => show("auth")}
+              />
+            )}
           </>
         )}
       </>
@@ -703,7 +730,7 @@ function App({ user }: { user: User | null }) {
         )}
       </main>
     );
-  if (db.maintenance && page !== "Admin")
+  if (db.maintenance && !db.admin && page !== "Admin")
     return (
       <main className="maintenance">
         <Orbit />
@@ -763,10 +790,21 @@ function App({ user }: { user: User | null }) {
           </button>
         </div>
       </header>
-      {db.banner && hide !== db.banner && (
+      {db.banner_enabled && db.banner && hide !== db.banner && (
         <div className="banner">
           <Megaphone />
-          {db.banner}
+          {db.banner_link ? (
+            <a
+              className="underline"
+              href={db.banner_link}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {db.banner}
+            </a>
+          ) : (
+            db.banner
+          )}
           <button aria-label="Dismiss" onClick={() => dismiss(db.banner)}>
             <X />
           </button>

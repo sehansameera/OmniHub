@@ -2,10 +2,13 @@ import { client } from "../lib/supabase";
 import type { Item } from "../data/seed";
 export type Settings = {
   banner: string;
+  banner_enabled: boolean;
+  banner_link: string | null;
   maintenance: boolean;
   disabled: string[];
 };
 export type DB = Settings & {
+  released?: string | null;
   admin: boolean;
   items: Item[];
   saved: string[];
@@ -18,6 +21,8 @@ export const initial: DB = {
   admin: false,
   items: [],
   banner: "",
+  banner_enabled: true,
+  banner_link: null,
   disabled: [],
   maintenance: false,
   saved: [],
@@ -72,13 +77,8 @@ async function ids(t: "watch_history" | "watchlist" | "blog_likes") {
   }
 }
 async function settings() {
-  const { data } = await client()
-    .from("site_settings")
-    .select("banner,maintenance,disabled")
-    .eq("id", 1)
-    .single()
-    .throwOnError();
-  return data as Settings;
+  const { data } = await client().rpc("site_snapshot").throwOnError();
+  return data as Settings & { released: string | null };
 }
 async function scores() {
   const { data } = await client().rpc("top_scores").throwOnError();
@@ -162,15 +162,34 @@ export const dataService = {
         .throwOnError();
       return;
     }
+    const embed = {
+      provider_id: i.provider_id || null,
+      external_id: i.external_id || null,
+      ...(!i.provider_id ? { url: i.url } : {}),
+    };
     const extra =
       t === "blogs"
         ? { body: i.body, status: i.status }
         : t === "games"
-          ? { url: i.url }
-          : { url: i.url, mood: i.mood };
+          ? embed
+          : {
+              ...embed,
+              mood: i.mood,
+              overview: i.overview || null,
+              year: i.year || null,
+              rating: i.rating ?? null,
+              backdrop: i.backdrop || null,
+              tmdb_id: i.tmdb_id || null,
+            };
     await client()
       .from(t)
-      .upsert({ ...fields, ...extra, id: i.id, art: i.art })
+      .upsert({
+        ...fields,
+        ...extra,
+        publish_at: i.publish_at || null,
+        id: i.id,
+        art: i.art,
+      })
       .select("id")
       .single()
       .throwOnError();
@@ -184,18 +203,6 @@ export const dataService = {
       .single()
       .throwOnError();
   },
-  async moderate(i: Item, status: string) {
-    if (status === "Community")
-      await client().rpc("approve_blog", { post_id: i.id }).throwOnError();
-    else
-      await client()
-        .from("pending_blogs")
-        .update({ status: "Rejected" })
-        .eq("id", i.id)
-        .select("id")
-        .single()
-        .throwOnError();
-  },
   async toggle(t: "watchlist" | "blog_likes", id: string, remove: boolean) {
     const key = t === "watchlist" ? "movie_id" : "blog_id",
       q = client().from(t);
@@ -208,7 +215,10 @@ export const dataService = {
   async record(i: Item, userId?: string) {
     const s = client();
     await Promise.all([
-      s.rpc("record_open").throwOnError(),
+      (i.kind === "Tools"
+        ? s.rpc("record_open")
+        : s.rpc("record_item_open", { content_id: i.id, section: i.kind })
+      ).throwOnError(),
       userId && i.kind === "Cinema"
         ? s
             .from("watch_history")

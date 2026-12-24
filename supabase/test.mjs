@@ -1,3 +1,4 @@
+import { checkAdmin } from "./admin-tests.mjs";
 import { PGlite } from "@electric-sql/pglite";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -11,8 +12,18 @@ try {
 create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
 grant usage on schema auth to anon,authenticated;
 insert into auth.users values ('${admin}'),('${member}');`);
-  for (const file of ["schema", "seed"])
-    await exec(readFileSync("supabase/" + file + ".sql", "utf8"));
+  const migration = readFileSync("supabase/admin-upgrade.sql", "utf8").trim();
+  const schema = readFileSync("supabase/schema.sql", "utf8").trim();
+  assert.ok(schema.endsWith(migration));
+  const seed = readFileSync("supabase/seed.sql", "utf8");
+  if (process.argv.includes("--upgrade")) {
+    await exec(schema.slice(0, -migration.length));
+    await exec(seed);
+    await exec(migration);
+  } else {
+    await exec(schema);
+    await exec(seed);
+  }
   await exec(
     `insert into private.omni_admins values ('${admin}');set role anon;`,
   );
@@ -67,6 +78,7 @@ insert into auth.users values ('${admin}'),('${member}');`);
     1,
   );
   assert.equal(await one("select count(*) from games"), 0);
+  await checkAdmin({ exec, one, admin, member });
   console.log("RLS and schema checks passed");
 } catch (e) {
   console.error(e.message, e.position, e.where);
