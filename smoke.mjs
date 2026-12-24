@@ -95,8 +95,19 @@ try {
   await click("Cinema");
   await click("Big Buck Bunny");
   await click("Lights off");
+  await p.waitForSelector("dialog.dim iframe");
+  await click("Report broken link");
+  const draft = await p
+    .getByRole("link", { name: "Review draft" })
+    .getAttribute("href");
+  assert.ok(
+    draft.startsWith("https://github.com/sehansameera/OmniHub/issues/new?"),
+  );
   await click("Add to watchlist");
   await p.getByText("Remove from watchlist").waitFor();
+  await close();
+  await p.getByRole("button", { name: /My list/ }).click();
+  await p.waitForSelector("dialog.drawer .saved-row");
   await close();
   await click("Watchlist");
   assert.equal(await p.locator("article").count(), 1);
@@ -113,6 +124,14 @@ try {
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
+  assert.equal(await p.locator(".dust").isVisible(), false);
+  await p.setViewportSize({ width: 1440, height: 990 });
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.reload();
+  await p.waitForSelector(".media");
+  await p.locator(".media").first().hover();
+  assert.equal(await p.locator("[data-tilt=on],.shutter").count(), 0);
+  assert.equal(await p.locator(".dust").isVisible(), false);
   assert.deepEqual(errors, []);
   console.log("Passed");
 } finally {

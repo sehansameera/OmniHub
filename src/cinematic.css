@@ -1,0 +1,432 @@
+/* Layer light behind the controls without intercepting pointer input. */
+#root {
+  isolation: isolate;
+}
+body {
+  background:
+    radial-gradient(ellipse 65% 36rem at 74% 5%, #470f1966, transparent),
+    radial-gradient(ellipse at 0 38%, #20142355, transparent 44%), #08080b;
+}
+.dust,
+.shutter {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.dust {
+  z-index: -1;
+}
+.shutter {
+  display: grid;
+  place-items: center;
+  z-index: 20;
+  background: radial-gradient(ellipse, #371018, #060609 65%);
+  animation: shutter 1.08s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+.shutter .logo {
+  font-size: clamp(36px, 6vw, 88px);
+  animation: brand 1s both;
+}
+.shutter svg {
+  width: 1em;
+  height: 1em;
+  margin-right: 0.3em;
+  animation: spin 1s ease-out;
+}
+@keyframes shutter {
+  0%,
+  68% {
+    clip-path: inset(0);
+  }
+  100% {
+    clip-path: inset(50% 0);
+  }
+}
+@keyframes brand {
+  from {
+    opacity: 0;
+    transform: scale(0.82) translateY(12px);
+  }
+  42%,
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+header,
+.expanded,
+.panel,
+dialog {
+  background: linear-gradient(145deg, #222128bd, #101014ec);
+  border-color: #ffffff18;
+  box-shadow:
+    inset 0 1px #ffffff09,
+    0 14px 42px #0002;
+}
+header,
+dialog,
+.expanded {
+  backdrop-filter: blur(20px) saturate(130%);
+}
+header {
+  background: #0b0b10db;
+}
+.hero {
+  box-shadow:
+    0 18px 75px -28px #fe143852,
+    inset 0 0 0 1px #ff839625;
+}
+.corona {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 26% 78% at 73% 33%,
+    #ff421627,
+    transparent
+  );
+  pointer-events: none;
+  animation: breathe 6s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  from {
+    opacity: 0.25;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+.hero > .art {
+  animation: focus-in 0.6s both;
+}
+@keyframes focus-in {
+  from {
+    opacity: 0.4;
+    transform: scale(1.045);
+  }
+}
+button:active,
+.btn:active {
+  scale: 0.97;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #ff7081;
+  outline-offset: 3px;
+}
+.tab {
+  isolation: isolate;
+  position: relative;
+}
+.tab .pill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  background: linear-gradient(120deg, #ea2438, #b31024);
+  box-shadow:
+    inset 0 1px #fff4,
+    0 6px 18px #f6092926;
+}
+nav .tab .pill {
+  background: linear-gradient(105deg, #ff243425, #ff455316);
+  box-shadow: inset 0 0 0 1px #ff364728;
+}
+nav a.selected {
+  background: transparent;
+}
+button.tab {
+  border-radius: 40px;
+  color: #c7c6cf;
+  background: #18181fcc;
+}
+button.tab[aria-pressed="true"] {
+  color: white;
+  border-color: transparent;
+}
+button.tab[aria-pressed="true"]:not(:has(.pill)) {
+  background: #b31024;
+}
+.media {
+  position: relative;
+  overflow: visible;
+  background: none;
+  border: none;
+  perspective: 1050px;
+}
+.media:hover {
+  translate: none;
+  box-shadow: none;
+  z-index: 1;
+}
+.media .card {
+  position: relative;
+  background: linear-gradient(145deg, #212128, #101014);
+  border: 1px solid #ffffff18;
+  border-radius: 17px;
+  transition:
+    transform 0.42s cubic-bezier(0.17, 0.75, 0.22, 1),
+    box-shadow 0.35s,
+    border-color 0.35s;
+  transform-style: preserve-3d;
+}
+.frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+}
+.frame:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 65%, #0e0d1485);
+  box-shadow: inset 0 1px #ffffff29;
+  pointer-events: none;
+}
+.media .caption {
+  background: none;
+  transform-style: preserve-3d;
+}
+.caption > div,
+.caption b {
+  transition:
+    transform 0.35s,
+    background 0.24s,
+    box-shadow 0.24s;
+}
+.glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse closest-side, #fff5, transparent);
+  transition:
+    opacity 0.28s,
+    transform 0.14s ease-out;
+}
+.media:is(:hover, :focus-within) .card {
+  border-color: #ff6b7966;
+  box-shadow:
+    0 22px 50px -24px #ff123461,
+    0 12px 24px #0006;
+}
+.media[data-tilt] .card {
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(12px);
+  transition-duration: 0.14s;
+}
+.media[data-tilt] .glare {
+  opacity: 0.8;
+  transform: translate3d(var(--gx), var(--gy), 0);
+}
+.media[data-tilt] .caption > div {
+  transform: translateZ(19px);
+}
+.media[data-tilt] b {
+  transform: translateZ(32px);
+  box-shadow: 0 6px 24px #ff193855;
+}
+dialog {
+  animation: none;
+  background: linear-gradient(150deg, #222129f7, #101015f7);
+  box-shadow:
+    inset 0 1px #fff1,
+    0 25px 95px #0009;
+}
+dialog::backdrop {
+  background:
+    radial-gradient(ellipse at 50% 48%, #7a152557, transparent 70%), #050508b0;
+  transition: background-color 0.55s;
+}
+dialog.dim::backdrop {
+  background:
+    radial-gradient(ellipse at 50% 48%, #7a152557, transparent 70%), #000;
+}
+dialog.wide {
+  background: #15151b;
+  transition:
+    background-color 0.55s,
+    border-color 0.55s;
+}
+dialog.dim {
+  background: #000;
+  border-color: #121215;
+}
+.screen {
+  position: relative;
+  isolation: isolate;
+}
+.screen:before {
+  content: "";
+  position: absolute;
+  inset: -36px -16px;
+  z-index: -1;
+  background: radial-gradient(ellipse, #f9284b85, transparent 72%);
+  transition: opacity 0.6s;
+}
+.dim .screen:before {
+  opacity: 0;
+}
+.screen iframe {
+  border-radius: 12px;
+  box-shadow: 0 10px 35px #0006;
+}
+.close {
+  z-index: 2;
+}
+.feedback[aria-pressed="true"] {
+  color: #ff8795;
+  border-color: #ff395957;
+  background: #fc1e3d16;
+}
+.feedback svg,
+.success svg {
+  animation: pop 0.38s both;
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.75);
+  }
+  55% {
+    transform: scale(1.22);
+  }
+}
+.report > button {
+  background: none;
+  border: none;
+  font-size: 13px;
+  color: #bbb9c5;
+  padding: 5px;
+}
+.report .row,
+.success,
+.tab-content,
+.expanded,
+.saved-row {
+  animation: enter 0.28s both;
+}
+.report .row {
+  margin-top: 10px;
+}
+.drawer {
+  margin-right: 0;
+  width: min(94vw, 455px);
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 18px 0 0 18px;
+}
+.saved-row {
+  justify-content: flex-start;
+  text-align: left;
+}
+.saved-row .art {
+  width: 30%;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.saved-row svg {
+  margin-left: auto;
+}
+.stat {
+  position: relative;
+  box-shadow: inset 0 1px #ffffff15;
+  background:
+    radial-gradient(circle at top right, #ff263724, transparent 72%), #14141b;
+  color: #cccbd5;
+}
+.stat h2 {
+  font-variant-numeric: tabular-nums;
+  margin-top: 12px;
+  font-size: 34px;
+  color: white;
+}
+.bar {
+  background: linear-gradient(#ff485a, #8c102a);
+  transform-origin: bottom;
+  animation: grow 0.45s both;
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+.status {
+  display: inline-block;
+  color: #ffc488;
+  border: 1px solid #ffc78536;
+  background: #f9901026;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+.switch:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: #777582;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+.switch[aria-pressed="true"]:before,
+.success svg {
+  color: #58e9b2;
+}
+.switch[aria-pressed="true"]:before {
+  background: currentColor;
+  box-shadow: 0 0 12px currentColor;
+}
+.maintenance-toggle[aria-pressed="true"]:before {
+  color: #ffad4a;
+}
+@media (hover: none), (pointer: coarse), (max-width: 900px) {
+  .corona {
+    animation: none;
+  }
+  .card:hover .art {
+    scale: 1;
+  }
+  dialog::backdrop {
+    backdrop-filter: none;
+  }
+  header,
+  dialog {
+    backdrop-filter: none;
+  }
+  .media .card {
+    transform: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shutter,
+  .dust,
+  .glare {
+    display: none;
+  }
+  .media .card,
+  .media .caption > div,
+  .media b,
+  button:hover,
+  .btn:hover {
+    transform: none !important;
+    translate: none !important;
+  }
+  .card:hover .art,
+  button:active,
+  .btn:active {
+    scale: 1;
+  }
+  dialog::backdrop,
+  .screen:before {
+    transition: none;
+  }
+}

@@ -1,6 +1,18 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { motion, MotionConfig } from "framer-motion";
+import {
+  Atmosphere,
+  MediaCard,
+  Pill,
+  BrokenLink,
+  effects,
+} from "./components/Cinematic";
+import {
+  motion,
+  MotionConfig,
+  useReducedMotion,
+  AnimatePresence,
+} from "framer-motion";
 import {
   House,
   Gamepad2,
@@ -38,6 +50,7 @@ import type { Item } from "./data/seed";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
 import "./style.css";
+import "./cinematic.css";
 const nav = ["Home", "Arcade", "Cinema", "Blogs", "Tools"],
   icons = [House, Gamepad2, Clapperboard, Newspaper, LayoutGrid];
 const route = () =>
@@ -97,21 +110,16 @@ function Hero({ open, visible }: { open: (i: Item) => void; visible: Item[] }) {
       .filter((i, j, a) => j === a.findIndex((x) => x.kind === i.kind)),
   ];
   const i = slides[n];
+  const reduce = useReducedMotion();
   return (
-    <section className="hero">
-      {i && <Art i={i} />}
-      <div className="stars">
-        {Array.from({ length: 28 }, (_, j) => (
-          <i
-            key={j}
-            style={{
-              left: ((j * 37) % 100) + "%",
-              top: ((j * 23) % 100) + "%",
-              animationDelay: -j * 0.34 + "s",
-            }}
-          />
-        ))}
-      </div>
+    <motion.section
+      className="hero"
+      initial={reduce ? false : { opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+    >
+      {i && <Art key={i.id} i={i} />}
+      <div className="corona" aria-hidden="true" />
       <div className="intro" key={n}>
         <small>{i ? "Featured " + i.kind : "Welcome to"}</small>
         <h1>
@@ -141,11 +149,7 @@ function Hero({ open, visible }: { open: (i: Item) => void; visible: Item[] }) {
                 <a
                   key={k}
                   onPointerMove={(e) => {
-                    if (
-                      e.pointerType !== "mouse" ||
-                      matchMedia("(prefers-reduced-motion: reduce)").matches
-                    )
-                      return;
+                    if (e.pointerType !== "mouse" || !effects()) return;
                     const r = e.currentTarget.getBoundingClientRect();
                     e.currentTarget.style.translate =
                       (e.clientX - r.x - r.width / 2) * 0.075 +
@@ -196,21 +200,24 @@ function Hero({ open, visible }: { open: (i: Item) => void; visible: Item[] }) {
           </div>
         </>
       )}
-    </section>
+    </motion.section>
   );
 }
 function Modal({
   children,
   close,
   wide,
+  drawer,
   dim,
 }: {
   children: ReactNode;
   close: () => void;
   wide: boolean;
+  drawer: boolean;
   dim: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const reduce = useReducedMotion();
   useEffect(() => {
     ref.current?.showModal();
     document.body.style.overflow = "hidden";
@@ -219,10 +226,28 @@ function Modal({
     };
   }, []);
   return (
-    <dialog
+    <motion.dialog
+      initial={
+        reduce
+          ? false
+          : {
+              opacity: 0,
+              x: drawer ? 50 : 0,
+              y: drawer ? 0 : 15,
+              scale: drawer ? 1 : 0.975,
+            }
+      }
+      animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+      exit={{ opacity: 0, x: drawer ? 35 : 0 }}
+      transition={{ duration: reduce ? 0 : 0.18, ease: "easeOut" }}
       ref={ref}
-      className={(wide ? "wide " : "") + (dim ? "dim" : "")}
-      onCancel={close}
+      className={
+        (drawer ? "drawer " : "") + (wide ? "wide " : "") + (dim ? "dim" : "")
+      }
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
       onClick={(e) => {
         if (e.target === ref.current) close();
       }}
@@ -233,7 +258,7 @@ function Modal({
         </button>
         {children}
       </div>
-    </dialog>
+    </motion.dialog>
   );
 }
 function Root() {
@@ -425,13 +450,7 @@ function App({ user }: { user: User | null }) {
           const Icon = symbols[i.art],
             blog = i.kind === "Blogs";
           return (
-            <motion.article
-              key={i.id}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.38, delay: (j % 3) * 0.07 }}
-            >
+            <MediaCard key={i.id} index={j} media={i.kind !== "Tools"}>
               <button className="card" onClick={() => open(i)}>
                 {i.kind === "Tools" ? (
                   <>
@@ -441,7 +460,10 @@ function App({ user }: { user: User | null }) {
                   </>
                 ) : (
                   <>
-                    <Art i={i} />
+                    <div className="frame">
+                      <Art i={i} />
+                      <i className="glare" aria-hidden="true" />
+                    </div>
                     <div className="caption">
                       <div>
                         <h3>
@@ -466,7 +488,7 @@ function App({ user }: { user: User | null }) {
                   </>
                 )}
               </button>
-            </motion.article>
+            </MediaCard>
           );
         })}
       </div>
@@ -554,6 +576,8 @@ function App({ user }: { user: User | null }) {
             </p>
             <div className="whitespace-pre-wrap leading-7">{i.body}</div>
             <button
+              className="feedback"
+              aria-pressed={db.liked.includes(i.id)}
               onClick={() =>
                 user
                   ? run(() =>
@@ -566,7 +590,10 @@ function App({ user }: { user: User | null }) {
                   : show("auth")
               }
             >
-              <Heart fill={db.liked.includes(i.id) ? "red" : "none"} />
+              <Heart
+                key={String(db.liked.includes(i.id))}
+                fill={db.liked.includes(i.id) ? "red" : "none"}
+              />
               {i.likes || 0} likes
             </button>
           </>
@@ -575,24 +602,32 @@ function App({ user }: { user: User | null }) {
             {Game ? (
               <Game score={score} />
             ) : (
-              <iframe
-                title={i.title}
-                sandbox={
-                  new URL(i.url!).origin === location.origin
-                    ? "allow-scripts allow-pointer-lock"
-                    : "allow-scripts allow-same-origin allow-presentation allow-pointer-lock"
-                }
-                allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-                src={i.url}
-              />
+              <div className="screen">
+                <iframe
+                  title={i.title}
+                  sandbox={
+                    new URL(i.url!).origin === location.origin
+                      ? "allow-scripts allow-pointer-lock"
+                      : "allow-scripts allow-same-origin allow-presentation allow-pointer-lock"
+                  }
+                  allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                  src={i.url}
+                />
+              </div>
             )}
             {i.kind === "Cinema" ? (
               <div className="row">
-                <button onClick={() => lights(!dim)}>
+                <button
+                  className="feedback"
+                  aria-pressed={dim}
+                  onClick={() => lights(!dim)}
+                >
                   <Lightbulb />
                   Lights {dim ? "on" : "off"}
                 </button>
                 <button
+                  className="feedback"
+                  aria-pressed={db.saved.includes(i.id)}
                   onClick={() =>
                     user
                       ? run(() =>
@@ -605,7 +640,10 @@ function App({ user }: { user: User | null }) {
                       : show("auth")
                   }
                 >
-                  <Bookmark />
+                  <Bookmark
+                    key={String(db.saved.includes(i.id))}
+                    fill={db.saved.includes(i.id) ? "currentColor" : "none"}
+                  />
                   {db.saved.includes(i.id)
                     ? "Remove from watchlist"
                     : "Add to watchlist"}
@@ -638,6 +676,7 @@ function App({ user }: { user: User | null }) {
                 </>
               )
             )}
+            {!Game && <BrokenLink item={i} />}
           </>
         )}
       </>
@@ -689,8 +728,10 @@ function App({ user }: { user: User | null }) {
                     key={k}
                     onClick={() => toggle(false)}
                     href={"#/" + k.toLowerCase()}
-                    className={page === k ? "selected" : ""}
+                    aria-current={page === k ? "page" : undefined}
+                    className={page === k ? "selected tab" : "tab"}
                   >
+                    <Pill group="main-nav" active={page === k} />
                     <Icon />
                     {k}
                   </a>
@@ -755,7 +796,15 @@ function App({ user }: { user: User | null }) {
           <p>Section disabled.</p>
         ) : (
           <div className="stack">
-            <h2>{page === "Tools" ? "Focus & Creator Tools" : page}</h2>
+            <div className="row justify-between">
+              <h2>{page === "Tools" ? "Focus & Creator Tools" : page}</h2>
+              {cinema && (
+                <button onClick={() => show(user ? "saved" : "auth")}>
+                  <Bookmark />
+                  My list · {db.saved.length}
+                </button>
+              )}
+            </div>
             {page !== "Tools" && (
               <input
                 placeholder={"Search " + page}
@@ -768,13 +817,15 @@ function App({ user }: { user: User | null }) {
                 ["All", ...filters].map((t) => (
                   <button
                     key={t}
-                    className={filter === t ? "primary" : ""}
+                    className="tab"
+                    aria-pressed={filter === t}
                     onClick={() =>
                       !user && ["Watchlist", "Continue Watching"].includes(t)
                         ? show("auth")
                         : choose(t)
                     }
                   >
+                    <Pill group="filter" active={filter === t} />
                     {t}
                   </button>
                 ))}
@@ -821,90 +872,126 @@ function App({ user }: { user: User | null }) {
         OmniHub · DMCA disclaimer — All media streams from third-party
         providers. No media files are hosted on this server.
       </footer>
-      {mode && (
-        <Modal
-          key={mode + id}
-          close={close}
-          dim={dim}
-          wide={mode === "item" && !!active?.url?.startsWith("https:")}
-        >
-          {notice}
-          {mode === "auth" ? (
-            <Account email={user?.email} />
-          ) : mode === "search" ? (
-            <>
-              <h2>Search OmniHub</h2>
-              <input
-                autoFocus
-                ref={(el) => {
-                  if (el) requestAnimationFrame(() => el.focus());
-                }}
-                placeholder="Games, movies, blogs, tools…"
-                value={term}
-                onChange={(e) => {
-                  search(e.target.value);
-                  move(0);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && matches[cursor]) {
-                    e.preventDefault();
-                    open(matches[cursor]);
-                  }
-                  if (e.key.startsWith("Arrow") && matches.length) {
-                    e.preventDefault();
-                    move(
-                      (cursor +
-                        (e.key === "ArrowUp" ? -1 : 1) +
-                        matches.length) %
-                        matches.length,
-                    );
-                  }
-                }}
-              />
-              <div className="results">
-                {matches.map((i, j) => (
-                  <button
-                    key={i.id}
-                    ref={(el) => {
-                      if (j === cursor)
-                        el?.scrollIntoView({ block: "nearest" });
-                    }}
-                    className={cursor === j ? "primary" : ""}
-                    onClick={() => open(i)}
-                  >
-                    {i.title} · {i.kind}
-                  </button>
-                ))}
-                {!matches.length && "No results"}
-              </div>
-            </>
-          ) : mode === "edit" && draft ? (
-            <>
-              <h2>{blogs ? "Community Pulse" : draft.kind + " editor"}</h2>
-              <Editor
-                item={draft}
-                user={blogs}
-                submit={async (i) => {
-                  const done = await run(() => dataService.publish(i));
-                  if (done) {
-                    if (blogs) show("sent");
-                    else close();
-                  }
-                }}
-              />
-            </>
-          ) : mode === "sent" ? (
-            <h2>Submitted for approval</h2>
-          ) : (
-            active && detail(active)
-          )}
-        </Modal>
-      )}
+      <AnimatePresence>
+        {mode && (
+          <Modal
+            drawer={mode === "saved"}
+            key="overlay"
+            close={close}
+            dim={dim}
+            wide={mode === "item" && !!active?.url?.startsWith("https:")}
+          >
+            {notice}
+            {mode === "saved" ? (
+              <>
+                <h2>
+                  <Bookmark />
+                  My watchlist
+                </h2>
+                {!db.saved.length && (
+                  <p>
+                    Use the bookmark in a movie player to save a title here.
+                  </p>
+                )}
+                {visible
+                  .filter((i) => i.kind === "Cinema" && db.saved.includes(i.id))
+                  .map((i) => (
+                    <button
+                      className="saved-row"
+                      key={i.id}
+                      onClick={() => open(i)}
+                    >
+                      <Art i={i} />
+                      {i.title}
+                      <Play />
+                    </button>
+                  ))}
+              </>
+            ) : mode === "auth" ? (
+              <Account email={user?.email} />
+            ) : mode === "search" ? (
+              <>
+                <h2>Search OmniHub</h2>
+                <input
+                  autoFocus
+                  ref={(el) => {
+                    if (el) requestAnimationFrame(() => el.focus());
+                  }}
+                  placeholder="Games, movies, blogs, tools…"
+                  value={term}
+                  onChange={(e) => {
+                    search(e.target.value);
+                    move(0);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && matches[cursor]) {
+                      e.preventDefault();
+                      open(matches[cursor]);
+                    }
+                    if (e.key.startsWith("Arrow") && matches.length) {
+                      e.preventDefault();
+                      move(
+                        (cursor +
+                          (e.key === "ArrowUp" ? -1 : 1) +
+                          matches.length) %
+                          matches.length,
+                      );
+                    }
+                  }}
+                />
+                <div className="results">
+                  {matches.map((i, j) => (
+                    <button
+                      key={i.id}
+                      ref={(el) => {
+                        if (j === cursor)
+                          el?.scrollIntoView({ block: "nearest" });
+                      }}
+                      className={cursor === j ? "primary" : ""}
+                      onClick={() => open(i)}
+                    >
+                      {i.title} · {i.kind}
+                    </button>
+                  ))}
+                  {!matches.length && "No results"}
+                </div>
+              </>
+            ) : mode === "edit" && draft ? (
+              <>
+                <h2>{blogs ? "Community Pulse" : draft.kind + " editor"}</h2>
+                <Editor
+                  item={draft}
+                  user={blogs}
+                  submit={async (i) => {
+                    const done = await run(() => dataService.publish(i));
+                    if (done) {
+                      if (blogs) show("sent");
+                      else close();
+                    }
+                  }}
+                />
+              </>
+            ) : mode === "sent" ? (
+              <h2 role="status" className="success">
+                <BadgeCheck />
+                Submitted for approval
+              </h2>
+            ) : (
+              active && (
+                <div className="stack" key={active.id}>
+                  {detail(active)}
+                </div>
+              )
+            )}
+          </Modal>
+        )}
+      </AnimatePresence>
     </>
   );
 }
 createRoot(document.getElementById("root")!).render(
   <MotionConfig reducedMotion="user">
+    <Atmosphere />
     <Root />
   </MotionConfig>,
 );

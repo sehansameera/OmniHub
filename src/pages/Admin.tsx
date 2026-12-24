@@ -1,3 +1,4 @@
+import { Count, Pill } from "../components/Cinematic";
 import { useState } from "react";
 import {
   dataService,
@@ -22,16 +23,17 @@ export function Editor({
   user = false,
 }: {
   item: Item;
-  submit: (x: Item) => void;
+  submit: (x: Item) => Promise<void>;
   user?: boolean;
 }) {
-  const [error, set] = useState("");
+  const [error, set] = useState(""),
+    [sending, send] = useState(false);
   const movie = item.kind === "Cinema",
     blog = item.kind === "Blogs";
   return (
     <form
       className="stack"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
         const fields = Object.fromEntries(
           Array.from(new FormData(e.currentTarget), ([k, v]) => [
@@ -60,7 +62,12 @@ export function Editor({
           }
           fields.url = url;
         }
-        submit({ ...item, ...fields });
+        send(true);
+        try {
+          await submit({ ...item, ...fields });
+        } finally {
+          send(false);
+        }
       }}
     >
       <label>
@@ -124,8 +131,8 @@ export function Editor({
         </label>
       )}
       {error}
-      <button className="primary">
-        {user ? "Submit for approval" : "Save & publish"}
+      <button disabled={sending} aria-busy={sending} className="primary">
+        {sending ? "Saving…" : user ? "Submit for approval" : "Save & publish"}
       </button>
     </form>
   );
@@ -185,9 +192,9 @@ export function Admin({
           .filter((t) => t !== "Community")
           .slice(0, 4)
           .map((t) => (
-            <div className="panel" key={t}>
+            <div className="panel stat" key={t}>
               {t === "Blogs" ? "Official posts" : t}
-              <h2>{list(t).length}</h2>
+              <Count value={list(t).length} />
             </div>
           ))}
       </div>
@@ -232,13 +239,19 @@ export function Admin({
         <div className="row">
           {["Arcade", "Cinema", "Community"].map((t) => (
             <button
+              className="switch"
+              aria-pressed={!db.disabled.includes(t)}
               key={t}
               onClick={() => save({ disabled: flip(db.disabled, t) })}
             >
               {t} {db.disabled.includes(t) ? "off" : "on"}
             </button>
           ))}
-          <button onClick={() => save({ maintenance: !db.maintenance })}>
+          <button
+            className="switch maintenance-toggle"
+            aria-pressed={db.maintenance}
+            onClick={() => save({ maintenance: !db.maintenance })}
+          >
             Maintenance {db.maintenance ? "on" : "off"}
           </button>
         </div>
@@ -247,55 +260,61 @@ export function Admin({
         {tabs.map((t) => (
           <button
             key={t}
-            className={t === tab ? "primary" : ""}
+            className="tab"
+            aria-pressed={t === tab}
             onClick={() => select(t)}
           >
+            <Pill group="admin-tabs" active={t === tab} />
             {t}
+            {t === "Pending" && <b className="status">{list(t).length}</b>}
           </button>
         ))}
         {tabs.indexOf(tab) < 3 && (
           <button onClick={() => edit(empty(tab))}>+ Add {tab}</button>
         )}
       </div>
-      {!list(tab).length && <p>Nothing here yet.</p>}
-      {list(tab).map((i) => (
-        <div className="panel stack" key={i.id}>
-          <strong>
-            {i.title} · {i.category}
-          </strong>
-          {i.body && (
-            <details>
-              <summary>Read post</summary>
-              <p className="whitespace-pre-wrap">{i.body}</p>
-              {i.cover}
-            </details>
-          )}
-          <div className="row">
-            {tabs.indexOf(tab) < 4 ? (
-              <button onClick={() => edit(i)}>Edit</button>
-            ) : (
-              ["Community", "Rejected"]
-                .filter((s) => i.status !== s)
-                .map((status) => (
-                  <button
-                    key={status}
-                    onClick={() => run(() => dataService.moderate(i, status))}
-                  >
-                    {status === "Community" ? "Approve" : "Reject"}
-                  </button>
-                ))
+      <div className="stack tab-content" key={tab}>
+        {!list(tab).length && <p>Nothing here yet.</p>}
+        {list(tab).map((i) => (
+          <div className="panel stack" key={i.id}>
+            <strong>
+              {i.title} · {i.category}{" "}
+              {i.status && <b className="status">{i.status}</b>}
+            </strong>
+            {i.body && (
+              <details>
+                <summary>Read post</summary>
+                <p className="whitespace-pre-wrap">{i.body}</p>
+                {i.cover}
+              </details>
             )}
-            <button
-              onClick={() => {
-                if (confirm("Delete " + i.title + "?"))
-                  run(() => dataService.remove(i));
-              }}
-            >
-              Delete
-            </button>
+            <div className="row">
+              {tabs.indexOf(tab) < 4 ? (
+                <button onClick={() => edit(i)}>Edit</button>
+              ) : (
+                ["Community", "Rejected"]
+                  .filter((s) => i.status !== s)
+                  .map((status) => (
+                    <button
+                      key={status}
+                      onClick={() => run(() => dataService.moderate(i, status))}
+                    >
+                      {status === "Community" ? "Approve" : "Reject"}
+                    </button>
+                  ))
+              )}
+              <button
+                onClick={() => {
+                  if (confirm("Delete " + i.title + "?"))
+                    run(() => dataService.remove(i));
+                }}
+              >
+                Delete
+              </button>
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }
