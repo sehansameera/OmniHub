@@ -4,8 +4,8 @@
 }
 body {
   background:
-    radial-gradient(ellipse 65% 36rem at 74% 5%, #470f1966, transparent),
-    radial-gradient(ellipse at 0 38%, #20142355, transparent 44%), #08080b;
+    radial-gradient(ellipse 65% 36rem at 74% 5%, #2925827a, transparent),
+    radial-gradient(ellipse at 0 38%, #14295155, transparent 44%), #05050a;
 }
 .dust,
 .shutter {
@@ -22,7 +22,7 @@ body {
   display: grid;
   place-items: center;
   z-index: 20;
-  background: radial-gradient(ellipse, #371018, #060609 65%);
+  background: radial-gradient(ellipse, #282058, #060609 65%);
   animation: shutter 1.08s cubic-bezier(0.7, 0, 0.2, 1) forwards;
 }
 .shutter .logo {
@@ -79,8 +79,8 @@ header {
 }
 .hero {
   box-shadow:
-    0 18px 75px -28px #fe143852,
-    inset 0 0 0 1px #ff839625;
+    0 18px 75px -28px #5944fe66,
+    inset 0 0 0 1px #98eaff32;
 }
 .corona {
   position: absolute;
@@ -88,7 +88,7 @@ header {
   z-index: -1;
   background: radial-gradient(
     ellipse 26% 78% at 73% 33%,
-    #ff421627,
+    #33cbff37,
     transparent
   );
   pointer-events: none;
@@ -122,7 +122,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #ff7081;
+  outline: 2px solid #73e6ff;
   outline-offset: 3px;
 }
 .tab {
@@ -134,14 +134,14 @@ textarea:focus-visible {
   inset: 0;
   border-radius: inherit;
   z-index: -1;
-  background: linear-gradient(120deg, #ea2438, #b31024);
+  background: linear-gradient(120deg, #525af1, #6f45c8);
   box-shadow:
     inset 0 1px #fff4,
-    0 6px 18px #f6092926;
+    0 6px 18px #724eff30;
 }
 nav .tab .pill {
-  background: linear-gradient(105deg, #ff243425, #ff455316);
-  box-shadow: inset 0 0 0 1px #ff364728;
+  background: linear-gradient(105deg, #6ddfff21, #8172ff20);
+  box-shadow: inset 0 0 0 1px #68dfff38;
 }
 nav a.selected {
   background: transparent;
@@ -156,7 +156,7 @@ button.tab[aria-pressed="true"] {
   border-color: transparent;
 }
 button.tab[aria-pressed="true"]:not(:has(.pill)) {
-  background: #b31024;
+  background: #6f45c8;
 }
 .media {
   position: relative;
@@ -216,9 +216,9 @@ button.tab[aria-pressed="true"]:not(:has(.pill)) {
     transform 0.14s ease-out;
 }
 .media:is(:hover, :focus-within) .card {
-  border-color: #ff6b7966;
+  border-color: #82eaff66;
   box-shadow:
-    0 22px 50px -24px #ff123461,
+    0 22px 50px -24px #5841ff61,
     0 12px 24px #0006;
 }
 .media[data-tilt] .card {
@@ -234,7 +234,7 @@ button.tab[aria-pressed="true"]:not(:has(.pill)) {
 }
 .media[data-tilt] b {
   transform: translateZ(32px);
-  box-shadow: 0 6px 24px #ff193855;
+  box-shadow: 0 6px 24px #5661ff55;
 }
 dialog {
   animation: none;
@@ -245,12 +245,12 @@ dialog {
 }
 dialog::backdrop {
   background:
-    radial-gradient(ellipse at 50% 48%, #7a152557, transparent 70%), #050508b0;
+    radial-gradient(ellipse at 50% 48%, #31308966, transparent 70%), #050508b0;
   transition: background-color 0.55s;
 }
 dialog.dim::backdrop {
   background:
-    radial-gradient(ellipse at 50% 48%, #7a152557, transparent 70%), #000;
+    radial-gradient(ellipse at 50% 48%, #31308966, transparent 70%), #000;
 }
 dialog.wide {
   background: #15151b;
@@ -271,7 +271,7 @@ dialog.dim {
   position: absolute;
   inset: -36px -16px;
   z-index: -1;
-  background: radial-gradient(ellipse, #f9284b85, transparent 72%);
+  background: radial-gradient(ellipse, #445dff85, transparent 72%);
   transition: opacity 0.6s;
 }
 .dim .screen:before {
@@ -285,9 +285,9 @@ dialog.dim {
   z-index: 2;
 }
 .feedback[aria-pressed="true"] {
-  color: #ff8795;
-  border-color: #ff395957;
-  background: #fc1e3d16;
+  color: #82f0ff;
+  border-color: #70dbff57;
+  background: #8e89fc16;
 }
 .feedback svg,
 .success svg {
@@ -341,7 +341,7 @@ dialog.dim {
   position: relative;
   box-shadow: inset 0 1px #ffffff15;
   background:
-    radial-gradient(circle at top right, #ff263724, transparent 72%), #14141b;
+    radial-gradient(circle at top right, #564fff44, transparent 72%), #14141b;
   color: #cccbd5;
 }
 .stat h2 {
@@ -351,7 +351,7 @@ dialog.dim {
   color: white;
 }
 .bar {
-  background: linear-gradient(#ff485a, #8c102a);
+  background: linear-gradient(#65ecff, #6248e9);
   transform-origin: bottom;
   animation: grow 0.45s both;
 }

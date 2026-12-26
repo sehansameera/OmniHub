@@ -6,6 +6,7 @@ import {
   Pill,
   BrokenLink,
   effects,
+  reveal,
 } from "./components/Cinematic";
 import {
   motion,
@@ -52,6 +53,7 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
 import "./style.css";
 import "./cinematic.css";
+import "./glass.css";
 const nav = ["Home", "Arcade", "Cinema", "Blogs", "Tools"],
   icons = [House, Gamepad2, Clapperboard, Newspaper, LayoutGrid];
 const route = () =>
@@ -111,14 +113,9 @@ function Hero({ open, visible }: { open: (i: Item) => void; visible: Item[] }) {
       .filter((i, j, a) => j === a.findIndex((x) => x.kind === i.kind)),
   ];
   const i = slides[n];
-  const reduce = useReducedMotion();
   return (
-    <motion.section
-      className="hero"
-      initial={reduce ? false : { opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-    >
+    <section className="hero">
+      <div className="panorama" aria-hidden="true" />
       {i && <Art key={i.id} i={i.backdrop ? { ...i, cover: i.backdrop } : i} />}
       <div className="corona" aria-hidden="true" />
       <div className="intro" key={n}>
@@ -128,7 +125,8 @@ function Hero({ open, visible }: { open: (i: Item) => void; visible: Item[] }) {
             i.title
           ) : (
             <>
-              Omni<span>Hub</span>
+              <em>Omni</em>
+              <span>Hub</span>
             </>
           )}
         </h1>
@@ -201,7 +199,7 @@ function Hero({ open, visible }: { open: (i: Item) => void; visible: Item[] }) {
           </div>
         </>
       )}
-    </motion.section>
+    </section>
   );
 }
 function Modal({
@@ -507,7 +505,7 @@ function App({ user }: { user: User | null }) {
       (i) => i.kind === k && (k !== "Blogs" || i.status === "Official"),
     );
     return (
-      <section key={k}>
+      <section key={k} ref={reveal} className={"shelf shelf-" + k}>
         <div className="heading">
           <h2>
             <Icon />
@@ -613,7 +611,7 @@ function App({ user }: { user: User | null }) {
             >
               <Heart
                 key={String(db.liked.includes(i.id))}
-                fill={db.liked.includes(i.id) ? "red" : "none"}
+                fill={db.liked.includes(i.id) ? "currentColor" : "none"}
               />
               {i.likes || 0} likes
             </button>
@@ -776,7 +774,7 @@ function App({ user }: { user: User | null }) {
             aria-label="Account"
             onClick={() => show("auth")}
           >
-            <UserRound color={user ? "#ff3445" : undefined} />
+            <UserRound color={user ? "#69e5ff" : undefined} />
           </button>
           <a className="admin" href="#/admin" aria-label="Admin">
             <Shield />
@@ -821,8 +819,10 @@ function App({ user }: { user: User | null }) {
         ) : home ? (
           <>
             <Hero open={open} visible={visible} />
-            {nav.slice(1).map(section)}
-            <div className="panel stack">
+            <div className="bento">
+              {[0, 3, 1, 2].map((j) => section(nav[j + 1], j))}
+            </div>
+            <div ref={reveal} className="panel stack fact">
               <h2>
                 <Sparkles />
                 Daily Fact

@@ -1,0 +1,671 @@
+/* Shared surfaces and floating navigation */
+:root {
+  --glass: linear-gradient(125deg, #24294688, #121426a6 75%);
+  --line: 1px solid rgba(255, 255, 255, 0.08);
+  --ease: cubic-bezier(0.19, 0.8, 0.28, 1);
+}
+html {
+  scroll-padding-top: 110px;
+}
+body {
+  background:
+    radial-gradient(ellipse 58% 580px at 76% 6%, #35256e85, transparent),
+    radial-gradient(ellipse 53% 640px at 10% 20%, #0b465744, transparent),
+    #05050a;
+}
+#root {
+  padding-top: 16px;
+}
+header,
+.panel,
+.cards .card,
+dialog,
+.expanded {
+  background: var(--glass);
+  border: var(--line);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    inset 0 1px #ffffff09,
+    0 10px 34px #0002;
+}
+header {
+  position: sticky;
+  top: 12px;
+  width: min(90%, 1280px);
+  margin: auto;
+  border-radius: 22px;
+  background: linear-gradient(110deg, #171e30de, #111126d9);
+  z-index: 10;
+  box-shadow:
+    0 12px 32px #01011240,
+    inset 0 1px #ffffff0d;
+}
+.wrap.top {
+  width: 100%;
+  padding-inline: 20px;
+  gap: 12px;
+}
+.logo span,
+nav a.selected,
+.heading a {
+  color: var(--accent);
+}
+.search,
+.admin,
+kbd,
+button,
+select,
+.btn {
+  background-color: #ffffff08;
+  border-color: #ffffff15;
+}
+.search,
+.admin {
+  color: #b4bad2;
+}
+input,
+textarea,
+select,
+option {
+  background-color: #0b0d1c;
+  border-color: #ffffff21;
+}
+.primary {
+  background: linear-gradient(110deg, #5158db, #7944cf);
+}
+.banner {
+  width: min(90%, 1280px);
+  margin: 12px auto 0;
+  border: var(--line);
+  border-radius: 14px;
+  background: linear-gradient(95deg, #547ef212, #9e7dff1c, #4ce4ff0c);
+}
+.banner button {
+  right: 12px;
+}
+dialog,
+.expanded {
+  background-color: #0c0d1dea;
+}
+.console aside {
+  top: 100px;
+  max-height: calc(100dvh - 112px);
+}
+.console .status {
+  font-size: 12px;
+}
+a {
+  transition:
+    color 0.2s,
+    box-shadow 0.25s,
+    translate 0.25s var(--ease),
+    scale 0.2s;
+}
+a:hover {
+  color: #a6f4ff;
+  translate: 0 -2px;
+}
+a:active {
+  scale: 0.97;
+}
+.heading a:hover svg {
+  translate: 3px;
+}
+.heading a svg {
+  transition: translate 0.24s;
+}
+button:not(:disabled):hover,
+.btn:hover {
+  box-shadow: 0 6px 24px #6054f333;
+}
+button:disabled {
+  cursor: default;
+  transform: none;
+}
+
+/* The original eclipse sprite is isolated so the colour grade never reaches the copy. */
+.hero {
+  width: 100%;
+  min-width: 0;
+  background-color: #090c21;
+  border: 1px solid #bcbcff30;
+  border-radius: 26px;
+}
+.panorama {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background-image: url("/art.png");
+  background-repeat: no-repeat;
+  background-size: inherit;
+  background-position: inherit;
+  filter: hue-rotate(226deg) saturate(1.55) brightness(1.32);
+}
+.hero:after {
+  background:
+    linear-gradient(90deg, #080d21 0%, #0b1023d9 24%, transparent 62%),
+    linear-gradient(transparent 78%, #070921a8);
+}
+.corona {
+  inset: -12%;
+  background:
+    radial-gradient(ellipse 29% 58% at 63% 50%, #602aff60, transparent),
+    radial-gradient(ellipse 24% 58% at 81% 40%, #20dfff60, transparent),
+    radial-gradient(ellipse 35% 65% at 28% 72%, #6343f538, transparent);
+  mix-blend-mode: screen;
+  animation: aura 13s ease-in-out infinite alternate;
+}
+@keyframes aura {
+  from {
+    transform: translate3d(-4%, 2%, 0) scale(0.97);
+  }
+  to {
+    transform: translate3d(5%, -3%, 0) scale(1.07);
+  }
+}
+.intro h1 {
+  margin: 9px 0;
+}
+.intro em,
+.intro h1 span {
+  font-style: normal;
+  display: inline-block;
+}
+.intro h1 span {
+  background: linear-gradient(
+    105deg,
+    #5aeeff 8%,
+    #869aff 30%,
+    #cc97ff 48%,
+    #8e8dff 74%,
+    #5aeeff 96%
+  );
+  background-size: 210% 100%;
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.08em;
+}
+.intro small {
+  letter-spacing: 0.26em;
+}
+.intro small:before {
+  background: linear-gradient(90deg, #976aff, #60efff);
+  box-shadow: 0 0 16px #59d6ff96;
+}
+.intro p {
+  color: #c5cce2;
+}
+.intro .primary {
+  background: linear-gradient(108deg, #68f4ff, #65caff);
+  border-color: #9afaff;
+  color: #041526;
+  box-shadow:
+    0 8px 32px #28cfff2e,
+    inset 0 1px #fff7;
+}
+.intro .btn {
+  border-radius: 14px;
+  transition:
+    translate 0.24s var(--ease),
+    transform 0.22s,
+    box-shadow 0.22s,
+    scale 0.2s;
+}
+.intro .btn:not(.primary) {
+  background: #b1baff14;
+  border-color: #d5dfff36;
+}
+.intro .primary:hover {
+  box-shadow: 0 10px 32px #37dfff5c;
+}
+.dots .current {
+  box-shadow: 0 0 12px #42dbff8a;
+}
+.arrows button {
+  background: #10162d80;
+  backdrop-filter: blur(16px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Start the headline when the one-time shutter clears. */
+  #root:has(.shutter) .intro :is(small, em, span, p, .row) {
+    animation-play-state: paused;
+  }
+  .intro :is(small, em, p, .row),
+  .intro h1:not(:has(span)) {
+    animation: rise 0.68s var(--ease) backwards;
+  }
+  .intro em {
+    animation-delay: 0.08s;
+  }
+  .intro h1 span {
+    animation:
+      rise 0.68s 0.16s var(--ease) backwards,
+      shimmer 7s ease-in-out infinite alternate;
+  }
+  .intro p {
+    animation-delay: 0.22s;
+  }
+  .intro .row {
+    animation-delay: 0.3s;
+  }
+  .shelf,
+  .cards article,
+  .fact {
+    transition:
+      opacity 0.55s,
+      translate 0.65s var(--ease);
+  }
+  .awaiting:not(:focus-within) {
+    opacity: 0;
+    translate: 0 22px;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: 100% center;
+  }
+}
+
+/* Each row pairs a wide media shelf with a compact utility or reading shelf. */
+.bento {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+  gap: 32px 24px;
+}
+.shelf {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.shelf .cards {
+  flex: 1;
+  gap: 14px;
+}
+.shelf .heading {
+  margin-bottom: 16px;
+}
+.heading h2 {
+  font-size: clamp(22px, 1.85vw, 27px);
+}
+.heading h2 svg {
+  filter: drop-shadow(0 0 9px #8185ff70);
+}
+.shelf-Tools h2 svg,
+.shelf-Cinema h2 svg {
+  color: #bb9aff;
+}
+.shelf .heading a {
+  font-size: 13px;
+}
+.shelf .caption {
+  padding: 16px;
+  gap: 8px;
+}
+.shelf h3 {
+  font-size: clamp(17px, 1.3vw, 20px);
+  letter-spacing: -0.025em;
+}
+.shelf .caption b {
+  padding: 10px;
+  background: #8a91fd1c;
+  color: #cecdff;
+}
+.shelf .caption p {
+  font-size: 13px;
+  margin-top: 6px;
+}
+.cards article {
+  min-width: 0;
+  overflow: visible;
+  background: none;
+  border: none;
+}
+.cards .card {
+  position: relative;
+  border-radius: 18px;
+}
+.cards .media .card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+.cards .frame {
+  flex: 1 0 auto;
+}
+.cards .media .caption {
+  width: 100%;
+}
+.shelf .frame .art {
+  height: 100%;
+  aspect-ratio: auto;
+  width: 100%;
+  position: absolute;
+  inset: 0;
+}
+.shelf-Arcade .frame {
+  min-height: clamp(150px, 13vw, 185px);
+}
+.shelf-Cinema .frame {
+  min-height: clamp(180px, 16vw, 240px);
+}
+.shelf-Arcade .art,
+.shelf-Cinema .art {
+  background-size: 405% 430%;
+}
+.shelf .a0,
+.shelf .a3 {
+  background-position-x: 5.5% !important;
+}
+.shelf .a2,
+.shelf .a5 {
+  background-position-x: 94.5% !important;
+}
+.shelf-Tools .cards:has(.card > svg) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+}
+.shelf-Tools article:nth-child(1) {
+  --tool: #62efff;
+}
+.shelf-Tools article:nth-child(2) {
+  --tool: #ba99ff;
+}
+.shelf-Tools article:nth-child(3) {
+  --tool: #90aaff;
+}
+.shelf-Tools article:nth-child(4) {
+  --tool: #77f5cd;
+}
+.shelf-Tools .card {
+  padding: 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  font-size: 14px;
+  background:
+    radial-gradient(
+      ellipse at top left,
+      color-mix(in srgb, var(--tool) 12%, transparent),
+      transparent 90%
+    ),
+    var(--glass);
+}
+.shelf-Tools .card > svg:first-child {
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+  border-radius: 12px;
+  color: var(--tool);
+  background: color-mix(in srgb, var(--tool) 12%, transparent);
+}
+.shelf-Tools .card > svg:last-child {
+  position: absolute;
+  right: 14px;
+  top: 16px;
+  rotate: -45deg;
+  color: #a1a8c0;
+  width: 16px;
+}
+.shelf-Blogs .cards {
+  grid-template-columns: 1fr;
+  grid-auto-rows: 1fr;
+}
+.shelf-Blogs .media .card {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  justify-content: start;
+}
+.shelf-Blogs .frame {
+  flex: 0 0 27%;
+  border-radius: 12px;
+  align-self: stretch;
+  min-height: 70px;
+}
+.shelf-Blogs .caption {
+  padding: 0 5px 0 0;
+}
+.shelf-Blogs .caption h3 {
+  font-size: 16px;
+  gap: 6px;
+}
+.shelf-Blogs .art {
+  background-size: 550% 430%;
+}
+.shelf-Blogs .frame .a6 {
+  background-size: 250% 226%;
+  background-position: 85% top;
+  filter: hue-rotate(225deg);
+}
+.fact {
+  background: linear-gradient(100deg, #0d303b99, #21194099), var(--glass);
+  color: #cdd3e8;
+}
+.fact h2 {
+  font-size: 22px;
+  color: white;
+}
+.bento:not(:has(.shelf-Arcade)) .shelf-Tools,
+.bento:not(:has(.shelf-Cinema)) .shelf-Blogs {
+  grid-column: 1/-1;
+}
+.bento:not(:has(.shelf-Arcade)) .shelf-Tools .cards {
+  grid-template-columns: repeat(4, 1fr);
+}
+/* One pointer measurement per frame drives both the rim and the softer internal light. */
+.card:before,
+.card:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s;
+  z-index: 2;
+}
+.card:before {
+  background: radial-gradient(
+    180px circle at var(--spot-x) var(--spot-y),
+    #6cd6ff30,
+    transparent
+  );
+}
+.card:after {
+  inset: -1px;
+  padding: 1px;
+  background: radial-gradient(
+    145px circle at var(--spot-x) var(--spot-y),
+    #aefaff,
+    #9990ff85 55%,
+    transparent
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card:hover:before,
+  .card:hover:after {
+    opacity: 1;
+  }
+}
+@media (max-width: 1150px) {
+  header,
+  .banner {
+    width: 94%;
+  }
+  .wrap.top {
+    padding-inline: 14px;
+    gap: 8px;
+  }
+  .bento {
+    gap: 26px 16px;
+  }
+  .shelf .cards {
+    gap: 10px;
+  }
+  .shelf .caption {
+    padding: 12px;
+  }
+  .shelf-Blogs .caption {
+    padding: 0;
+  }
+  .shelf-Tools .card {
+    padding: 12px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 980px) {
+  .bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shelf-Tools .cards:has(.card > svg) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .shelf:not(.shelf-Tools, .shelf-Blogs) .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .shelf-Tools .card {
+    gap: 16px;
+  }
+  .shelf-Blogs .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .shelf-Blogs .media .card {
+    display: block;
+    padding: 0;
+  }
+  .shelf-Blogs .frame {
+    height: 130px;
+    border-radius: 16px 16px 0 0;
+  }
+  .shelf-Blogs .caption {
+    padding: 14px;
+  }
+  .shelf-Blogs .art {
+    background-size: 355% 430%;
+  }
+}
+@media (max-width: 900px) {
+  .console aside {
+    top: auto;
+    max-height: none;
+  }
+  .expanded {
+    top: calc(100% + 8px);
+    background: #101327fa;
+  }
+}
+@media (max-width: 640px) {
+  #root {
+    padding-top: 9px;
+  }
+  header,
+  .banner {
+    width: 92%;
+    border-radius: 16px;
+  }
+  header {
+    top: 8px;
+  }
+  .wrap.top {
+    height: 56px;
+    padding-inline: 10px;
+    gap: 5px;
+  }
+  .banner {
+    margin-top: 9px;
+  }
+  .hero:after {
+    background: linear-gradient(transparent 27%, #0a0d20 62%);
+  }
+  .hero:before {
+    background: #0a0d20;
+  }
+  .hero {
+    border-radius: 20px;
+  }
+  .intro p {
+    font-size: clamp(12px, 3.55vw, 15px);
+  }
+  .intro .btn {
+    border-radius: 11px;
+  }
+  .shelf:not(.shelf-Tools) .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bento .shelf-Tools .cards:has(.card > svg) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shelf .frame {
+    min-height: 0;
+    aspect-ratio: 2.25;
+  }
+  .shelf .frame .art:not(.a6) {
+    background-size: 302% 430%;
+  }
+  .shelf .a0,
+  .shelf .a3 {
+    background-position-x: 0% !important;
+  }
+  .shelf .a2,
+  .shelf .a5 {
+    background-position-x: 100% !important;
+  }
+  .shelf-Blogs .frame {
+    height: auto;
+  }
+  .shelf-Blogs .frame .a6 {
+    background-size: 150% 226%;
+  }
+  .shelf .caption {
+    padding: 15px;
+  }
+  .shelf h3 {
+    font-size: 19px;
+  }
+  .corona {
+    animation: none;
+  }
+}
+@media (max-width: 370px) {
+  .wrap.top {
+    padding-inline: 6px;
+    gap: 3px;
+  }
+  .top .logo {
+    font-size: 17px;
+  }
+  .logo svg {
+    margin-right: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+  a:hover,
+  article:hover {
+    translate: none;
+  }
+  a:active,
+  button:active {
+    scale: 1;
+  }
+  .card:hover .art {
+    scale: 1;
+  }
+}

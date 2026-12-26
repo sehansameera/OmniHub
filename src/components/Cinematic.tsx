@@ -65,7 +65,7 @@ export function Atmosphere() {
         last = now;
         ctx!.clearRect(0, 0, w, h);
         for (const p of motes) {
-          ctx!.fillStyle = p.size > 1.6 ? "#ff675344" : "#ffdcd54a";
+          ctx!.fillStyle = p.size > 1.6 ? "#7ddfff66" : "#cebdff66";
           ctx!.beginPath();
           ctx!.arc(
             p.x * w + 16 * Math.sin(now / 8000 + p.y * 8),
@@ -105,6 +105,29 @@ export function Atmosphere() {
   );
 }
 
+// Shared across routes and filters. Disconnect each target after its first reveal.
+let observer: IntersectionObserver | undefined;
+export function reveal(node: HTMLElement | null) {
+  if (
+    !node ||
+    !window.IntersectionObserver ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    return;
+  observer ??= new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries)
+        if (entry.isIntersecting) {
+          entry.target.classList.remove("awaiting");
+          observer?.unobserve(entry.target);
+        }
+    },
+    { rootMargin: "0px 0px 24px" },
+  );
+  node.classList.add("awaiting");
+  observer.observe(node);
+  return () => observer?.unobserve(node);
+}
 export function MediaCard({
   children,
   index,
@@ -114,17 +137,20 @@ export function MediaCard({
   index: number;
   media: boolean;
 }) {
-  const reduce = useReducedMotion();
   const frame = useRef(0);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
   function tilt(e: PointerEvent<HTMLElement>) {
-    if (!media || e.pointerType !== "mouse" || !effects()) return;
+    if (e.pointerType !== "mouse" || !desktop.matches || device.maxTouchPoints)
+      return;
     const { currentTarget: node, clientX, clientY } = e;
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => {
       const rect = node.getBoundingClientRect();
-      const x = clientX / rect.width - rect.left / rect.width - 0.5,
+      const x = (clientX - rect.left) / rect.width - 0.5,
         y = (clientY - rect.top) / rect.height - 0.5;
+      node.style.setProperty("--spot-x", (x + 0.5) * 100 + "%");
+      node.style.setProperty("--spot-y", (y + 0.5) * 100 + "%");
+      if (!media || !effects()) return;
       node.style.setProperty("--rx", -y * 11 + "deg");
       node.style.setProperty("--ry", x * 13 + "deg");
       node.style.setProperty("--gx", x * 95 + "%");
@@ -137,22 +163,16 @@ export function MediaCard({
     delete e.currentTarget.dataset.tilt;
   }
   return (
-    <motion.article
+    <article
+      ref={reveal}
+      style={{ transitionDelay: (index % 4) * 45 + "ms" }}
       className={media ? "media" : ""}
       onPointerMove={tilt}
       onPointerLeave={reset}
       onPointerCancel={reset}
-      initial={reduce ? false : { opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{
-        duration: 0.46,
-        delay: (index % 4) * 0.055,
-        ease: [0.2, 0.75, 0.2, 1],
-      }}
     >
       {children}
-    </motion.article>
+    </article>
   );
 }
 
